@@ -4,7 +4,10 @@ import model.User;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
-
+import exception.DataAccessException;
+import jakarta.persistence.PersistenceException;
+import org.hibernate.exception.ConstraintViolationException;
+import org.hibernate.exception.JDBCConnectionException;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,21 +31,68 @@ public class UserDaoImpl implements UserDao {
                 }
                 throw e;
             }
+        } catch (ConstraintViolationException e) {
+            throw new DataAccessException(
+                    "Нарушение ограничения базы данных", e
+            );
+        } catch (JDBCConnectionException e) {
+            throw new DataAccessException(
+                    "Не удалось подключиться к базе данных", e
+            );
+        } catch (PersistenceException e) {
+            throw new DataAccessException(
+                    "Ошибка при создании пользователя", e
+            );
         }
     }
 
     @Override
     public Optional<User> findById(Long id) {
         try (Session session = sessionFactory.openSession()) {
-            User user = session.find(User.class, id);
-            return Optional.ofNullable(user);
+            Transaction transaction = session.beginTransaction();
+            try {
+                User user = session.find(User.class, id);
+                transaction.commit();
+                return Optional.ofNullable(user);
+            } catch (RuntimeException e) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw e;
+            }
+        } catch (JDBCConnectionException e) {
+            throw new DataAccessException(
+                    "Не удалось подключиться к базе данных", e
+            );
+        } catch (PersistenceException e) {
+            throw new DataAccessException(
+                    "Ошибка при поиске пользователя", e
+            );
         }
     }
 
     @Override
     public List<User> findAll() {
         try (Session session = sessionFactory.openSession()) {
-            return session.createQuery("FROM User ORDER BY id", User.class).getResultList();
+            Transaction transaction = session.beginTransaction();
+            try {
+                List<User> users = session.createQuery("FROM User ORDER BY id", User.class).getResultList();
+                transaction.commit();
+                return users;
+            } catch (RuntimeException e) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw e;
+            }
+        } catch (JDBCConnectionException e) {
+            throw new DataAccessException(
+                    "Не удалось подключиться к базе данных", e
+            );
+        } catch (PersistenceException e) {
+            throw new DataAccessException(
+                    "Ошибка при получении списка пользователей", e
+            );
         }
     }
 
@@ -59,6 +109,18 @@ public class UserDaoImpl implements UserDao {
                 }
                 throw e;
             }
+        } catch (ConstraintViolationException e) {
+            throw new DataAccessException(
+                    "Нарушение ограничения базы данных", e
+            );
+        } catch (JDBCConnectionException e) {
+            throw new DataAccessException(
+                    "Не удалось подключиться к базе данных", e
+            );
+        } catch (PersistenceException e) {
+            throw new DataAccessException(
+                    "Ошибка при обновлении пользователя", e
+            );
         }
     }
 
@@ -78,6 +140,18 @@ public class UserDaoImpl implements UserDao {
                 }
                 throw e;
             }
+        } catch (ConstraintViolationException e) {
+            throw new DataAccessException(
+                    "Нарушение ограничения базы данных", e
+            );
+        } catch (JDBCConnectionException e) {
+            throw new DataAccessException(
+                    "Не удалось подключиться к базе данных", e
+            );
+        } catch (PersistenceException e) {
+            throw new DataAccessException(
+                    "Ошибка при удалении пользователя", e
+            );
         }
     }
 }

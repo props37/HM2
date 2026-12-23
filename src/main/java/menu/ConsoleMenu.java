@@ -1,5 +1,6 @@
 package menu;
 
+import exception.DataAccessException;
 import exception.UserNotFoundException;
 import service.UserService;
 import model.User;
@@ -37,6 +38,8 @@ public class ConsoleMenu {
                 }
             } catch (IllegalArgumentException | UserNotFoundException e) {
                 System.out.println("Ошибка: " + e.getMessage());
+            } catch (DataAccessException e) {
+                System.out.println("Ошибка базы данных: " + e.getMessage());
             }
         }
     }

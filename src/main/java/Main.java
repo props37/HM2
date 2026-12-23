@@ -1,6 +1,8 @@
 import dao.UserDao;
 import dao.UserDaoImpl;
+import exception.DataAccessException;
 import menu.ConsoleMenu;
+import org.hibernate.SessionFactory;
 import service.UserService;
 import service.UserServiceImpl;
 import util.HibernateUtil;
@@ -8,13 +10,19 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        try (Scanner scanner = new Scanner(System.in)) {
-            UserDao userDao = new UserDaoImpl(HibernateUtil.getSessionFactory());
+        try (Scanner scanner = new Scanner(System.in);
+             SessionFactory sessionFactory = HibernateUtil.getSessionFactory()) {
+            UserDao userDao = new UserDaoImpl(sessionFactory);
             UserService userService = new UserServiceImpl(userDao);
             ConsoleMenu menu = new ConsoleMenu(userService, scanner);
             menu.start();
-        } finally {
-            HibernateUtil.shutdown();
+        } catch (ExceptionInInitializerError e) {
+            if (e.getCause() instanceof DataAccessException cause) {
+                System.out.println(cause.getMessage());
+                if (cause.getCause() instanceof IllegalStateException reason) {
+                    System.out.println(reason.getMessage());
+                }
+            }
         }
     }
 }
