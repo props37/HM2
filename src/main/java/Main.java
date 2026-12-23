@@ -1,28 +1,18 @@
 import dao.UserDao;
 import dao.UserDaoImpl;
-import model.User;
+import menu.ConsoleMenu;
 import service.UserService;
 import service.UserServiceImpl;
 import util.HibernateUtil;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        try {
+        try (Scanner scanner = new Scanner(System.in)) {
             UserDao userDao = new UserDaoImpl(HibernateUtil.getSessionFactory());
             UserService userService = new UserServiceImpl(userDao);
-
-            User user = new User("Иван", "ivan@example.com", 25);
-            userService.createUser(user);
-
-            User foundUser = userService.getUserById(user.getId());
-            System.out.println(foundUser);
-
-            foundUser.setAge(30);
-            userService.updateUser(foundUser);
-
-            userService.getAllUsers().forEach(System.out::println);
-
-            userService.deleteUser(foundUser.getId());
+            ConsoleMenu menu = new ConsoleMenu(userService, scanner);
+            menu.start();
         } finally {
             HibernateUtil.shutdown();
         }

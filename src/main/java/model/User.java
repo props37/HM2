@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.Generated;
+import java.time.format.DateTimeFormatter;
 
 @Entity
 @Table(name = "users", schema = "public")
@@ -28,6 +29,8 @@ public class User {
     @Generated
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
 
     public User(String name, String email, Integer age) {
         this.name = name;
@@ -72,12 +75,13 @@ public class User {
 
     @Override
     public String toString() {
-        return "User{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", email='" + email + '\'' +
-                ", age=" + age +
-                ", createdAt=" + createdAt +
-                '}';
+        return String.format(
+                "| %-5d | %-15s | %-25s | %-7d | %-19s |",
+                id,
+                name,
+                email,
+                age,
+                createdAt != null ? createdAt.format(DATE_FORMATTER) : "-"
+        );
     }
 }

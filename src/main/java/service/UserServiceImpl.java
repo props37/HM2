@@ -23,8 +23,7 @@ public class UserServiceImpl implements UserService {
         if (id == null || id <= 0) {
             throw new IllegalArgumentException("Некорректный ID");
         }
-        return userDao.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+        return userDao.findById(id).orElseThrow(() -> new UserNotFoundException(id));
     }
 
     @Override
