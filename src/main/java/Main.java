@@ -18,10 +18,13 @@ public class Main {
             menu.start();
         } catch (ExceptionInInitializerError e) {
             if (e.getCause() instanceof DataAccessException cause) {
-                System.out.println(cause.getMessage());
+                System.err.println(cause.getMessage());
                 if (cause.getCause() instanceof IllegalStateException reason) {
-                    System.out.println(reason.getMessage());
+                    System.err.println(reason.getMessage());
                 }
+                System.exit(1);
+            } else {
+                throw e;
             }
         }
     }

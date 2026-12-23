@@ -1,5 +1,6 @@
 package menu;
 
+import java.util.NoSuchElementException;
 import exception.DataAccessException;
 import exception.UserNotFoundException;
 import service.UserService;
@@ -40,6 +41,9 @@ public class ConsoleMenu {
                 System.out.println("Ошибка: " + e.getMessage());
             } catch (DataAccessException e) {
                 System.out.println("Ошибка базы данных: " + e.getMessage());
+            } catch (NoSuchElementException e) {
+                System.out.println("Ввод завершён.");
+                return;
             }
         }
     }
