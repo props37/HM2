@@ -1,12 +1,14 @@
+import dao.UserDao;
+import dao.UserDaoImpl;
 import model.User;
-import org.hibernate.Session;
 import util.HibernateUtil;
 
 public class Main {
     public static void main(String[] args) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            User user = session.find(User.class, 10L);
-
+        try {
+            UserDao userDao = new UserDaoImpl(HibernateUtil.getSessionFactory());
+            User user = new User("Александр", "alex@example.com", 24);
+            userDao.create(user);
             System.out.println(user);
         } finally {
             HibernateUtil.shutdown();
