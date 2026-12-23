@@ -7,8 +7,12 @@ import service.UserService;
 import model.User;
 import java.util.List;
 import java.util.Scanner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ConsoleMenu {
+    private static final Logger logger = LoggerFactory.getLogger(ConsoleMenu.class);
+
     private final UserService userService;
     private final Scanner scanner;
 
@@ -38,10 +42,13 @@ public class ConsoleMenu {
                     default -> System.out.println("Некорректный выбор. Попробуйте снова");
                 }
             } catch (IllegalArgumentException | UserNotFoundException e) {
+                logger.warn("Ошибка пользовательского ввода: {}", e.getMessage());
                 System.out.println("Ошибка: " + e.getMessage());
             } catch (DataAccessException e) {
+                logger.error("Ошибка при работе с базой данных", e);
                 System.out.println("Ошибка базы данных: " + e.getMessage());
             } catch (NoSuchElementException e) {
+                logger.info("Ввод завершён");
                 System.out.println("Ввод завершён.");
                 return;
             }

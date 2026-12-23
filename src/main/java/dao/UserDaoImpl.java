@@ -10,8 +10,12 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.hibernate.exception.JDBCConnectionException;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class UserDaoImpl implements UserDao {
+    private static final Logger logger = LoggerFactory.getLogger(UserDaoImpl.class);
+
     private final SessionFactory sessionFactory;
 
     public UserDaoImpl(SessionFactory sessionFactory) {
@@ -25,6 +29,8 @@ public class UserDaoImpl implements UserDao {
             try  {
                 session.persist(user);
                 transaction.commit();
+
+                logger.info("Создан пользователь с ID {}", user.getId());
             } catch (RuntimeException e) {
                 if (transaction.isActive()) {
                     transaction.rollback();
@@ -53,6 +59,7 @@ public class UserDaoImpl implements UserDao {
             try {
                 User user = session.find(User.class, id);
                 transaction.commit();
+                logger.debug("Выполнен поиск пользователя с ID {}", id);
                 return Optional.ofNullable(user);
             } catch (RuntimeException e) {
                 if (transaction.isActive()) {
@@ -78,6 +85,7 @@ public class UserDaoImpl implements UserDao {
             try {
                 List<User> users = session.createQuery("FROM User ORDER BY id", User.class).getResultList();
                 transaction.commit();
+                logger.debug("Получено пользователей: {}", users.size());
                 return users;
             } catch (RuntimeException e) {
                 if (transaction.isActive()) {
@@ -103,6 +111,8 @@ public class UserDaoImpl implements UserDao {
             try {
                 session.merge(user);
                 transaction.commit();
+
+                logger.info("Обновлён пользователь с ID {}", user.getId());
             } catch (RuntimeException e) {
                 if (transaction.isActive()) {
                     transaction.rollback();
@@ -133,7 +143,12 @@ public class UserDaoImpl implements UserDao {
                 if (user != null) {
                     session.remove(user);
                 }
+
                 transaction.commit();
+
+                if (user != null) {
+                    logger.info("Удалён пользователь с ID {}", id);
+                }
             } catch (RuntimeException e) {
                 if (transaction.isActive()) {
                     transaction.rollback();
